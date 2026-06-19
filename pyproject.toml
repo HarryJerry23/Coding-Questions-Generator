@@ -1,0 +1,30 @@
+[project]
+name = "coding-questions-generator"
+version = "1.0.0"
+description = "Agentic pipeline for generating portal-ready Python coding questions"
+requires-python = ">=3.10"
+dependencies = [
+    # LLM & Orchestration
+    "langgraph>=0.4.0",
+    "langchain-core>=0.3.0",
+    "langchain-openai>=0.3.0",
+
+    # UI
+    "streamlit>=1.40.0",
+
+    # Utilities
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "rich>=13.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.backends._legacy:_Backend"

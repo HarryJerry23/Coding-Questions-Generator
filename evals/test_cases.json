@@ -1,0 +1,218 @@
+[
+  {
+    "id": "TC_GOOD_01",
+    "verdict": "GOOD",
+    "test_case": {
+      "id": "TC_01",
+      "name": "Check for requests library import",
+      "type": "static_code_check",
+      "fail_if": "The 'requests' library is not imported, preventing HTTP API calls.",
+      "condition": "Solution imports the requests library for making HTTP calls.",
+      "must_contain": ["import requests"],
+      "test_case_enum": "IMPORT_REQUESTS",
+      "weightage": 1.0,
+      "flexibility_note": "Accept 'import requests' or 'from requests import get, post'."
+    },
+    "why": "Checks a fundamental requirement — HTTP calls need requests. The must_contain is specific enough to avoid false positives but flexible enough (accepts both import forms). Reasonable weightage (1.0 out of 10)."
+  },
+  {
+    "id": "TC_GOOD_02",
+    "verdict": "GOOD",
+    "test_case": {
+      "id": "TC_02",
+      "name": "Check for Groq client import and initialization",
+      "type": "static_code_check",
+      "fail_if": "The Groq client is not imported or initialized, preventing LLM interactions.",
+      "condition": "Solution imports Groq and creates a client instance.",
+      "must_contain": ["from groq import Groq", "Groq("],
+      "test_case_enum": "GROQ_CLIENT_INIT",
+      "weightage": 1.5,
+      "flexibility_note": "Client variable name can vary (client, groq_client, llm). The Groq() call may include api_key as keyword or positional arg."
+    },
+    "why": "Checks both import AND usage — more meaningful than import-only. Must_contain has two strings ensuring both are present. Higher weightage because LLM client is central to the solution."
+  },
+  {
+    "id": "TC_GOOD_03",
+    "verdict": "GOOD",
+    "test_case": {
+      "id": "TC_03",
+      "name": "Check for environment variable loading",
+      "type": "static_code_check",
+      "fail_if": "Environment variables are not loaded from .env file, API keys will not be accessible.",
+      "condition": "Solution loads .env and accesses environment variables.",
+      "must_contain": ["load_dotenv()", "os.getenv("],
+      "test_case_enum": "ENV_LOADING",
+      "weightage": 1.0,
+      "flexibility_note": "Accept os.getenv(), os.environ.get(), or os.environ['KEY']. load_dotenv() is required."
+    },
+    "why": "Ensures secure API key handling — a core teaching objective. Checking both load_dotenv and os.getenv confirms the full pattern, not just half of it."
+  },
+  {
+    "id": "TC_GOOD_04",
+    "verdict": "GOOD",
+    "test_case": {
+      "id": "TC_04",
+      "name": "Check for tool definition structure",
+      "type": "static_code_check",
+      "fail_if": "No tool definition found. The LLM needs tool definitions to know what functions it can call.",
+      "condition": "Solution defines at least one tool with the required JSON schema structure.",
+      "must_contain": ["\"type\": \"function\"", "\"parameters\""],
+      "test_case_enum": "TOOL_DEFINITION",
+      "weightage": 2.0,
+      "flexibility_note": "Accept both single and double quotes. Parameter key names must match but values can vary. Accept 'type': 'function' with single quotes too."
+    },
+    "why": "Tool definition is the core differentiator of this session type. Checks for the structural markers (type:function and parameters) without being over-specific about the function name or description content. Higher weightage (2.0) reflects importance."
+  },
+  {
+    "id": "TC_GOOD_05",
+    "verdict": "GOOD",
+    "test_case": {
+      "id": "TC_05",
+      "name": "Check for tool call handling",
+      "type": "static_code_check",
+      "fail_if": "The solution does not check for or handle tool calls from the LLM response.",
+      "condition": "Solution checks response for tool_calls and extracts function arguments.",
+      "must_contain": [".tool_calls", "function.arguments"],
+      "test_case_enum": "TOOL_CALL_HANDLING",
+      "weightage": 2.5,
+      "flexibility_note": "Accept response_message.tool_calls, response.choices[0].message.tool_calls, or any variable accessing .tool_calls. Arguments can be parsed via json.loads() or directly."
+    },
+    "why": "This is the most critical logic check — the tool call handling loop. Highest weightage (2.5) because without this, the tool calling pattern doesn't work. Must_contain checks for the key attribute accesses without mandating exact variable names."
+  },
+  {
+    "id": "TC_GOOD_06",
+    "verdict": "GOOD",
+    "test_case": {
+      "id": "TC_06",
+      "name": "Check for tool result feedback to LLM",
+      "type": "static_code_check",
+      "fail_if": "Tool results are not sent back to the LLM, so it cannot generate a natural language response.",
+      "condition": "Solution appends tool result to messages with role='tool' and makes a second LLM call.",
+      "must_contain": ["\"role\": \"tool\"", "tool_call_id"],
+      "test_case_enum": "TOOL_RESULT_FEEDBACK",
+      "weightage": 2.0,
+      "flexibility_note": "Accept both quote styles. tool_call_id can be accessed as tool_call.id or stored in a variable."
+    },
+    "why": "Tests the multi-turn flow — sending results back to the LLM. This is what distinguishes tool calling from a simple API call. Without this, students just call an API but never complete the LLM loop."
+  },
+  {
+    "id": "TC_BAD_01",
+    "verdict": "BAD",
+    "test_case": {
+      "id": "TC_B01",
+      "name": "Check for function definition",
+      "type": "static_code_check",
+      "fail_if": "No function defined.",
+      "condition": "Solution defines a function.",
+      "must_contain": ["def "],
+      "test_case_enum": "HAS_FUNCTION",
+      "weightage": 5.0
+    },
+    "why": "Too vague — 'def ' matches ANY function definition including __init__, test functions, or even 'default'. Weightage of 5.0 is too high for such a trivial check. Doesn't verify the function does anything useful."
+  },
+  {
+    "id": "TC_BAD_02",
+    "verdict": "BAD",
+    "test_case": {
+      "id": "TC_B02",
+      "name": "Check for exact variable name",
+      "type": "static_code_check",
+      "fail_if": "Variable 'weather_data' not found.",
+      "condition": "Solution uses the exact variable name weather_data.",
+      "must_contain": ["weather_data = get_weather(location)"],
+      "test_case_enum": "EXACT_VARIABLE",
+      "weightage": 2.0
+    },
+    "why": "Over-specific — mandates exact variable name and exact function call syntax. A student writing 'result = fetch_weather(city)' would fail despite correct logic. Tests style, not substance."
+  },
+  {
+    "id": "TC_BAD_03",
+    "verdict": "BAD",
+    "test_case": {
+      "id": "TC_B03",
+      "name": "Check for print statement",
+      "type": "static_code_check",
+      "fail_if": "No print statement found.",
+      "condition": "Solution prints output.",
+      "must_contain": ["print("],
+      "test_case_enum": "HAS_PRINT",
+      "weightage": 3.0
+    },
+    "why": "Too trivial and high-weighted. The boilerplate likely already has a print statement, so this test would pass without students writing anything. Weightage of 3.0 is far too high for a check that any code with print() passes."
+  },
+  {
+    "id": "TC_BAD_04",
+    "verdict": "BAD",
+    "test_case": {
+      "id": "TC_B04",
+      "name": "Check for exact import order",
+      "type": "static_code_check",
+      "fail_if": "Imports are not in the correct order.",
+      "condition": "Solution imports in the order: requests, json, os, dotenv, groq.",
+      "must_contain": ["import requests\nimport json\nimport os"],
+      "test_case_enum": "IMPORT_ORDER",
+      "weightage": 1.0
+    },
+    "why": "Tests import ORDER which is a style choice, not a functional requirement. Python doesn't care about import order. A student who writes 'import json' before 'import requests' would fail despite correct code."
+  },
+  {
+    "id": "TC_BAD_05",
+    "verdict": "BAD",
+    "test_case": {
+      "id": "TC_B05",
+      "name": "Check for comment",
+      "type": "static_code_check",
+      "fail_if": "No comments found in code.",
+      "condition": "Solution includes code comments.",
+      "must_contain": ["# "],
+      "test_case_enum": "HAS_COMMENTS",
+      "weightage": 1.0
+    },
+    "why": "Completely irrelevant to functionality. Comments are style, not substance. A student can pass by writing '# hello' anywhere. Tests nothing about tool calling, code correctness, or learning outcomes."
+  },
+  {
+    "id": "TC_BAD_06",
+    "verdict": "BAD",
+    "test_case": {
+      "id": "TC_B06",
+      "name": "Check for API URL",
+      "type": "static_code_check",
+      "fail_if": "API URL not found in code.",
+      "condition": "Solution contains the exact API URL.",
+      "must_contain": ["https://open.er-api.com/v6/latest/"],
+      "test_case_enum": "EXACT_URL",
+      "weightage": 2.0
+    },
+    "why": "Too brittle — requires exact URL string match. If the API changes paths or a student stores the base URL in a variable, this fails. Also, some students might use a different (but valid) exchange rate API."
+  },
+  {
+    "id": "TC_BAD_07",
+    "verdict": "BAD",
+    "test_case": {
+      "id": "TC_B07",
+      "name": "Duplicate import check",
+      "type": "static_code_check",
+      "fail_if": "os module not imported.",
+      "condition": "Solution imports os.",
+      "must_contain": ["import os"],
+      "test_case_enum": "IMPORT_OS",
+      "weightage": 2.5
+    },
+    "why": "If the boilerplate already includes 'import os' (which it should for .env handling), this test passes automatically without student effort. Weightage 2.5 is too high for something the boilerplate provides. Tests should check what students ADD, not what's prefilled."
+  },
+  {
+    "id": "TC_BAD_08",
+    "verdict": "BAD",
+    "test_case": {
+      "id": "TC_B08",
+      "name": "Check for error handling",
+      "type": "static_code_check",
+      "fail_if": "No error handling found.",
+      "condition": "Solution includes try/except blocks.",
+      "must_contain": ["try:", "except"],
+      "test_case_enum": "ERROR_HANDLING",
+      "weightage": 2.0
+    },
+    "why": "Error handling is not a core learning objective of the tool-calling session. The session code itself uses simple if/else for error checking, not try/except. Forcing this pattern contradicts the session's approach."
+  }
+]

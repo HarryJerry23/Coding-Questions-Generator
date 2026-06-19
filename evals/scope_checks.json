@@ -1,0 +1,170 @@
+[
+  {
+    "id": "SC_KEEP_01",
+    "element": "import requests",
+    "verdict": "KEEP",
+    "why": "requests library is explicitly imported and used in the session code (line 1 of sample.py). Core to the tool-calling pattern."
+  },
+  {
+    "id": "SC_KEEP_02",
+    "element": "import json",
+    "verdict": "KEEP",
+    "why": "json module used in session for json.loads(tool_call.function.arguments) and json.dumps(weather_data). Standard library, explicitly taught."
+  },
+  {
+    "id": "SC_KEEP_03",
+    "element": "from dotenv import load_dotenv",
+    "verdict": "KEEP",
+    "why": "dotenv is imported in session code line 4. The .env pattern for API keys is a core teaching point of the session."
+  },
+  {
+    "id": "SC_KEEP_04",
+    "element": "from groq import Groq",
+    "verdict": "KEEP",
+    "why": "Groq client is the primary LLM interface in the session. Client initialization pattern (Groq(api_key=...)) is explicitly taught."
+  },
+  {
+    "id": "SC_KEEP_05",
+    "element": "os.getenv()",
+    "verdict": "KEEP",
+    "why": "Used in session to read GROQ_API_KEY and OPEN_WEATHER_API_KEY. Standard pattern for environment variable access."
+  },
+  {
+    "id": "SC_KEEP_06",
+    "element": "requests.get(url)",
+    "verdict": "KEEP",
+    "why": "The session's get_weather function uses requests.get() to call the OpenWeatherMap API. Core HTTP pattern taught."
+  },
+  {
+    "id": "SC_KEEP_07",
+    "element": "response.json()",
+    "verdict": "KEEP",
+    "why": "Used in session to parse API response. The pattern data = response.json() is explicitly shown in the reading material."
+  },
+  {
+    "id": "SC_KEEP_08",
+    "element": "client.chat.completions.create()",
+    "verdict": "KEEP",
+    "why": "Core LLM call pattern. Used twice in the session — first with tools, then with tool results appended to messages."
+  },
+  {
+    "id": "SC_KEEP_09",
+    "element": "response.choices[0].message.tool_calls",
+    "verdict": "KEEP",
+    "why": "The tool_calls check is the core of the session's logic. Reading material explains this in detail under 'Understanding the LLM Response'."
+  },
+  {
+    "id": "SC_KEEP_10",
+    "element": "json.loads(tool_call.function.arguments)",
+    "verdict": "KEEP",
+    "why": "Explicitly shown in session code line 62. This is how tool call arguments are parsed — a key learning outcome."
+  },
+  {
+    "id": "SC_KEEP_11",
+    "element": "tool definition dict with type/function/name/parameters",
+    "verdict": "KEEP",
+    "why": "The tools list structure is a primary teaching point. Reading material has a dedicated section 'Tool Definition Structure' explaining each field."
+  },
+  {
+    "id": "SC_KEEP_12",
+    "element": "message role 'tool' with tool_call_id",
+    "verdict": "KEEP",
+    "why": "Appending tool results with role='tool' is taught in Step 4 of the reading material. The tool_call_id linkage is explicitly shown."
+  },
+  {
+    "id": "SC_KEEP_13",
+    "element": "f-string URL formatting",
+    "verdict": "KEEP",
+    "why": "Used in session: url = f'http://api.openweathermap.org/...?q={location}'. f-strings are a basic Python feature students already know."
+  },
+  {
+    "id": "SC_ALLOW_01",
+    "element": "from google import genai",
+    "verdict": "ALLOW_WITH_NOTE",
+    "why": "Google Gemini SDK is not in the session, but the tool-calling pattern is identical. The process doc explicitly shows this as acceptable if the question text includes an SDK explanation section with example code."
+  },
+  {
+    "id": "SC_ALLOW_02",
+    "element": "from openai import OpenAI",
+    "verdict": "ALLOW_WITH_NOTE",
+    "why": "OpenAI SDK follows the same chat.completions.create() pattern as Groq (they share the API format). Needs a note explaining the import change but the logic is identical."
+  },
+  {
+    "id": "SC_ALLOW_03",
+    "element": "requests.post(url, json=payload)",
+    "verdict": "ALLOW_WITH_NOTE",
+    "why": "Session only shows .get(), but .post() is a minor extension of the same requests library. Students know requests — just need a note that POST sends data in the body."
+  },
+  {
+    "id": "SC_ALLOW_04",
+    "element": "dict comprehension {k: v for k, v in items}",
+    "verdict": "ALLOW_WITH_NOTE",
+    "why": "Not explicitly in the session code, but dict comprehensions are basic Python that students should know from prerequisites. Minor syntax — doesn't change the tool-calling pattern."
+  },
+  {
+    "id": "SC_ALLOW_05",
+    "element": "try/except for API error handling",
+    "verdict": "ALLOW_WITH_NOTE",
+    "why": "Session uses if data['cod'] == 200 for error checking, not try/except. But try/except is basic Python. A brief note in the question text is sufficient."
+  },
+  {
+    "id": "SC_REVISE_01",
+    "element": "import asyncio",
+    "verdict": "REVISE",
+    "why": "Async programming is explicitly out of scope. The session teaches synchronous tool calling only. asyncio requires understanding coroutines, event loops, and await — none covered in any prerequisite."
+  },
+  {
+    "id": "SC_REVISE_02",
+    "element": "import sqlite3",
+    "verdict": "REVISE",
+    "why": "Database operations are out of scope. The session focuses on API-based tool calling. SQL, schema design, and connection management are entirely different skills."
+  },
+  {
+    "id": "SC_REVISE_03",
+    "element": "import pandas as pd",
+    "verdict": "REVISE",
+    "why": "pandas is not taught and not needed for tool calling. Data manipulation with DataFrames is a separate skill set. Using pandas would confuse the learning objective."
+  },
+  {
+    "id": "SC_REVISE_04",
+    "element": "from flask import Flask",
+    "verdict": "REVISE",
+    "why": "Web frameworks are out of scope. The session builds a CLI/script application, not a web server. Flask requires understanding routes, HTTP methods, and server lifecycle."
+  },
+  {
+    "id": "SC_REVISE_05",
+    "element": "import websocket",
+    "verdict": "REVISE",
+    "why": "WebSockets require persistent connections and event-driven programming. The session's pattern is request-response (send query, get answer). Real-time streaming is not taught."
+  },
+  {
+    "id": "SC_REVISE_06",
+    "element": "import smtplib",
+    "verdict": "REVISE",
+    "why": "Email sending via SMTP involves credentials management, MIME types, and network protocols completely unrelated to LLM tool calling."
+  },
+  {
+    "id": "SC_REVISE_07",
+    "element": "from bs4 import BeautifulSoup",
+    "verdict": "REVISE",
+    "why": "Web scraping with BeautifulSoup requires HTML/CSS knowledge. The session teaches JSON API consumption via requests, not HTML parsing."
+  },
+  {
+    "id": "SC_REVISE_08",
+    "element": "import threading",
+    "verdict": "REVISE",
+    "why": "Concurrency/threading is not taught. The session's tool calling is sequential: call LLM → execute tool → call LLM again. No parallel execution needed."
+  },
+  {
+    "id": "SC_REVISE_09",
+    "element": "import matplotlib.pyplot as plt",
+    "verdict": "REVISE",
+    "why": "Data visualization is out of scope. The session output is text (print final response). Image generation requires a completely different output handling approach."
+  },
+  {
+    "id": "SC_REVISE_10",
+    "element": "OAuth token refresh logic",
+    "verdict": "REVISE",
+    "why": "The session uses simple API keys via .env. OAuth involves redirect URIs, token exchange, expiry handling — fundamentally different auth model."
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "CS_GOOD_01",
+    "verdict": "GOOD",
+    "use_case": "Currency Converter",
+    "boilerplate": "import requests\nimport json\nimport os\nfrom dotenv import load_dotenv\nfrom groq import Groq\n\nload_dotenv()\nclient = Groq(api_key=os.getenv(\"GROQ_API_KEY\"))\n\ndef convert_currency(amount, from_currency, to_currency):\n    \"\"\"Convert currency using live exchange rates\"\"\"\n    # TODO: Implement currency conversion logic\n    # 1. Build the API URL using from_currency\n    # 2. Make a GET request to fetch exchange rates\n    # 3. Extract the conversion rate for to_currency\n    # 4. Return a dict with from, to, amount, converted_amount, and rate\n    pass\n\ntools = [\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"convert_currency\",\n            \"description\": \"Convert currency using live exchange rates\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"amount\": {\"type\": \"number\", \"description\": \"Amount to convert\"},\n                    \"from_currency\": {\"type\": \"string\", \"description\": \"Source currency code like USD, INR\"},\n                    \"to_currency\": {\"type\": \"string\", \"description\": \"Target currency code like EUR, GBP\"}\n                },\n                \"required\": [\"amount\", \"from_currency\", \"to_currency\"]\n            }\n        }\n    }\n]\n\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are a currency assistant. Use convert_currency when asked to convert money.\"},\n    {\"role\": \"user\", \"content\": \"Convert 100 USD to INR\"}\n]\n\n# TODO: Make the first LLM call with tools\n# TODO: Check if the response contains tool_calls\n# TODO: If yes, extract arguments, call convert_currency, and send result back\n# TODO: Make the second LLM call and print the final response\n",
+    "solution": "import requests\nimport json\nimport os\nfrom dotenv import load_dotenv\nfrom groq import Groq\n\nload_dotenv()\nclient = Groq(api_key=os.getenv(\"GROQ_API_KEY\"))\n\ndef convert_currency(amount, from_currency, to_currency):\n    \"\"\"Convert currency using live exchange rates\"\"\"\n    url = f\"https://open.er-api.com/v6/latest/{from_currency.upper()}\"\n    data = requests.get(url).json()\n    if data.get(\"result\") != \"success\":\n        return {\"error\": \"Invalid base currency or API failed\"}\n    rates = data[\"rates\"]\n    if to_currency.upper() not in rates:\n        return {\"error\": \"Invalid target currency\"}\n    return {\n        \"from\": from_currency.upper(),\n        \"to\": to_currency.upper(),\n        \"amount\": amount,\n        \"converted_amount\": amount * rates[to_currency.upper()],\n        \"rate\": rates[to_currency.upper()]\n    }\n\ntools = [\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"convert_currency\",\n            \"description\": \"Convert currency using live exchange rates\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"amount\": {\"type\": \"number\", \"description\": \"Amount to convert\"},\n                    \"from_currency\": {\"type\": \"string\", \"description\": \"Source currency code like USD, INR\"},\n                    \"to_currency\": {\"type\": \"string\", \"description\": \"Target currency code like EUR, GBP\"}\n                },\n                \"required\": [\"amount\", \"from_currency\", \"to_currency\"]\n            }\n        }\n    }\n]\n\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are a currency assistant. Use convert_currency when asked to convert money.\"},\n    {\"role\": \"user\", \"content\": \"Convert 100 USD to INR\"}\n]\n\nresponse = client.chat.completions.create(\n    model=\"llama-3.3-70b-versatile\",\n    messages=messages,\n    tools=tools,\n    tool_choice=\"auto\"\n)\n\nresponse_message = response.choices[0].message\n\nif response_message.tool_calls:\n    tool_call = response_message.tool_calls[0]\n    arguments = json.loads(tool_call.function.arguments)\n    result = convert_currency(\n        arguments[\"amount\"],\n        arguments[\"from_currency\"],\n        arguments[\"to_currency\"]\n    )\n    messages.append(response_message)\n    messages.append({\n        \"role\": \"tool\",\n        \"tool_call_id\": tool_call.id,\n        \"content\": json.dumps(result)\n    })\n\nfinal_response = client.chat.completions.create(\n    model=\"llama-3.3-70b-versatile\",\n    messages=messages\n)\nprint(final_response.choices[0].message.content)\n",
+    "why": "Keeps ~65% prefilled (imports, client setup, tool definition, message template). Students write the function body (API logic) and the tool call handling loop. TODOs are specific and numbered. Boilerplate is valid Python (pass statements). The split tests the core learning outcomes: function implementation + tool call flow."
+  },
+  {
+    "id": "CS_BAD_01",
+    "verdict": "BAD",
+    "use_case": "Currency Converter",
+    "boilerplate": "# Write your code here\n",
+    "solution": "(same as above)",
+    "why": "Empty boilerplate gives zero guidance. Students must figure out imports, structure, tool definitions, and flow from scratch. This tests Python knowledge, not the session's specific learning outcomes. Too hard and frustrating."
+  },
+  {
+    "id": "CS_BAD_02",
+    "verdict": "BAD",
+    "use_case": "Currency Converter",
+    "boilerplate": "(identical to the complete solution)",
+    "solution": "(same as above)",
+    "why": "If the boilerplate IS the solution, there's nothing for students to do. They just submit and get 100%. Zero learning. All test cases pass on the prefill, making the dual verifier useless."
+  },
+  {
+    "id": "CS_BAD_03",
+    "verdict": "BAD",
+    "use_case": "Currency Converter",
+    "boilerplate": "# TODO: Import necessary libraries\n# TODO: Load environment variables\n# TODO: Create Groq client\n# TODO: Define convert_currency function\n# TODO: Define tools list\n# TODO: Create messages list\n# TODO: Make API call\n# TODO: Handle tool calls\n# TODO: Print response\n",
+    "solution": "(same as above)",
+    "why": "Just a list of TODO comments with no code structure. Students have to write everything from scratch. This is only slightly better than an empty file. Doesn't provide the structural scaffolding (imports, tool definition schema) that the split should keep."
+  },
+  {
+    "id": "CS_BAD_04",
+    "verdict": "BAD",
+    "use_case": "Currency Converter",
+    "boilerplate": "import requests\nimport json\nimport os\nfrom dotenv import load_dotenv\nfrom groq import Groq\n\nload_dotenv()\nclient = Groq(api_key=os.getenv(\"GROQ_API_KEY\"))\n\ndef convert_currency(amount, from_currency, to_currency):\n    url = f\"https://open.er-api.com/v6/latest/{from_currency.upper()}\"\n    data = requests.get(url).json()\n    rates = data[\"rates\"]\n    return {\n        \"from\": from_currency.upper(),\n        \"to\": to_currency.upper(),\n        \"amount\": amount,\n        \"converted_amount\": amount * rates[to_currency.upper()],\n        \"rate\": rates[to_currency.upper()]\n    }\n\n# TODO: Define tool and handle the rest\n",
+    "solution": "(same as above)",
+    "why": "Gives away the function implementation (the hardest part). The remaining TODO is just boilerplate wiring. This split tests tool definition syntax and message appending but NOT the core skill of implementing the API logic. Bad balance — 80% prefilled, 20% student work."
+  }
+]

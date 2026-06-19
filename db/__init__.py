@@ -1,0 +1,1 @@
+from db.client import get_curriculum_collection, get_memory_collection, get_quality_collection

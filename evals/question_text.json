@@ -1,0 +1,58 @@
+[
+  {
+    "id": "QT_GOOD_01",
+    "verdict": "GOOD",
+    "title": "Currency Converter with Tool Calling",
+    "text": "# Currency Converter with Tool Calling\n\nIn this project, let's build a **Currency Converter Assistant** using Python that leverages the **Groq API** with **tool (function) calling** to convert currencies using **live exchange rates**.\n\n## Set Up Instructions\n\n- Have API keys ready for Groq API and the Exchange Rates API\n- Create a `.env` file and add your keys:\n\n```\nGROQ_API_KEY=\"your_groq_key_here\"\n```\n\n## Functionality to Implement\n\n- Load the Groq API key securely from a `.env` file using `load_dotenv()` and `os.getenv()`\n- Initialize the Groq client\n- Define a `convert_currency(amount, from_currency, to_currency)` function that fetches live rates from `https://open.er-api.com/v6/latest/{currency}` and returns the converted amount\n- Register the function as a tool using the JSON schema tool definition format\n- Send a user query and let the model decide whether to call the tool\n- Extract the function call arguments using `json.loads(tool_call.function.arguments)`\n- Execute the function and send the result back to the model in a follow-up call with `role: \"tool\"`\n- Print the final natural language response\n\n## Example Usage\n\n```\nUser: Convert 100 USD to INR\nOutput: 100 US Dollars is approximately 8,350 Indian Rupees based on today's exchange rate.\n```\n\n## Rules\n\n- Use `groq` library for all LLM API interactions\n- Read API keys from `.env` — do not hardcode them\n- Fetch live exchange rates — do not hardcode conversion values\n- Handle the tool call response correctly (check `.tool_calls`, extract arguments, call function, send result back)\n- Print only the final text response from the model\n\n## Resources\n\n- [Groq Documentation](https://console.groq.com/docs)\n- [Exchange Rate API](https://open.er-api.com/)\n- [python-dotenv Documentation](https://pypi.org/project/python-dotenv/)",
+    "why": "Follows the exact template from the process doc. Clear title, concise intro explaining what and why. Setup section with .env template. Functionality as specific bulleted steps (each maps to ~5 lines of code). Example shows input format and expected output. Rules constrain the approach without being over-prescriptive. Resources link to relevant docs."
+  },
+  {
+    "id": "QT_GOOD_02",
+    "verdict": "GOOD",
+    "title": "Country Info Lookup with Tool Calling",
+    "text": "# Country Info Lookup with Tool Calling\n\nIn this project, let's build a **Country Information Assistant** using Python that leverages the **Groq API** with **tool calling** to fetch real-time country data like population, capital, and languages.\n\n## Set Up Instructions\n\n- Have your Groq API key ready\n- Create a `.env` file:\n\n```\nGROQ_API_KEY=\"your_groq_key_here\"\n```\n\n- No additional API key needed — the REST Countries API is free and requires no authentication\n\n## Functionality to Implement\n\n- Load the Groq API key from `.env` using `load_dotenv()` and `os.getenv()`\n- Initialize the Groq client\n- Define a `get_country_info(country_name)` function that:\n  - Calls `https://restcountries.com/v3.1/name/{country_name}` using `requests.get()`\n  - Parses the JSON response to extract capital, population, region, and languages\n  - Returns a dictionary with these fields\n- Register `get_country_info` as a tool with a JSON schema definition\n- Send a user query like \"Tell me about Japan\" and let the model decide to call the tool\n- Handle the tool call: extract arguments, run the function, append the result with `role: \"tool\"`\n- Make a second LLM call and print the final response\n\n## Example Usage\n\n```\nUser: Tell me about Japan\nOutput: Japan is a country in Asia with a population of approximately 125.8 million. Its capital is Tokyo, and the official language is Japanese.\n```\n\n## Rules\n\n- Use `groq` for LLM calls\n- Read API key from `.env`\n- Use `requests.get()` for the API call\n- Handle the full tool calling flow (LLM call → tool execution → result feedback → final response)\n- Print only the final response\n\n## Resources\n\n- [REST Countries API](https://restcountries.com/)\n- [Groq Documentation](https://console.groq.com/docs)",
+    "why": "Clear and complete. Notes that REST Countries API needs no auth (reduces student confusion). Functionality steps are ordered logically. Example output shows realistic formatting. Rules are tight but not over-prescriptive."
+  },
+  {
+    "id": "QT_GOOD_03_SDK_NOTE",
+    "verdict": "GOOD",
+    "title": "Currency Converter with Google Gemini SDK",
+    "text": "# Currency Converter with Tool Calling (Google Gemini)\n\nIn this project, let's build a **Currency Converter Assistant** using Python that leverages the **Google Gemini API** with **tool calling** to convert currencies using live exchange rates.\n\n## Set Up Instructions\n\n- Have API keys ready for Google Gemini API and the Exchange Rates API\n- Create a `.env` file:\n\n```\nAPI_KEY=\"your_gemini_api_key_here\"\n```\n\n## New in This Question: Google Gemini SDK\n\nThis project uses `google-genai`, which is different from the Groq client used in the session. The core concept — registering a function as a tool and letting the LLM decide when to call it — is exactly the same. Only the syntax differs.\n\nHere's how tool registration looks with the Gemini SDK:\n\n```python\nfrom google import genai\nfrom google.genai import types\n\nclient = genai.Client(api_key=os.getenv(\"API_KEY\"))\n\ntools = [\n    types.Tool(\n        function_declarations=[\n            types.FunctionDeclaration(\n                name=\"your_function_name\",\n                description=\"What this function does\",\n                parameters={\n                    \"type\": \"object\",\n                    \"properties\": {\n                        \"param1\": {\"type\": \"string\"}\n                    },\n                    \"required\": [\"param1\"]\n                }\n            )\n        ]\n    )\n]\n```\n\nAnd here is how you detect and handle the tool call:\n\n```python\nparts = response.candidates[0].content.parts\ntool_call = next((p.function_call for p in parts if hasattr(p, \"function_call\")), None)\n\nif tool_call:\n    args = tool_call.args\n    result = your_function(args[\"param1\"])\n```\n\n## Functionality to Implement\n\n- Load the Gemini API key from `.env`\n- Initialize the Gemini client using `genai.Client()`\n- Define `convert_currency(amount, from_currency, to_currency)`\n- Register it using `types.Tool` and `types.FunctionDeclaration`\n- Send a query and handle the tool call\n- Print the final response\n\n## Example Usage\n\n```\nUser: Convert 1 USD to INR\nOutput: 1 US Dollar is approximately 83.5 Indian Rupees based on today's exchange rate.\n```\n\n## Rules\n\n- Use `google.genai` for all Gemini API interactions\n- Read the API key from `.env`\n- Fetch live exchange rates\n- Print only the final text response\n\n## Resources\n\n- [google-genai Documentation](https://pypi.org/project/google-genai/)\n- [Gemini Function Calling Guide](https://ai.google.dev/docs/function_calling)\n- [Exchange Rate API](https://open.er-api.com/)",
+    "why": "Demonstrates the ALLOW_WITH_NOTE pattern done correctly. When using a different SDK (Gemini instead of Groq), the question text includes a dedicated 'New in This Question' section with complete code snippets showing the syntax differences. Students can map the new syntax to the familiar Groq pattern."
+  },
+  {
+    "id": "QT_BAD_01",
+    "verdict": "BAD",
+    "title": "Build a Currency App",
+    "text": "# Build a Currency App\n\nBuild a currency converter using Python.\n\nYour code should work correctly.",
+    "why": "No mention of tool calling (the core learning objective). No setup instructions. No functionality breakdown. No example input/output. No rules. No resources. 'Your code should work' is not a specification. Students have no idea what pattern to follow or what the expected output looks like."
+  },
+  {
+    "id": "QT_BAD_02",
+    "verdict": "BAD",
+    "title": "Currency Converter",
+    "text": "# Currency Converter\n\nHere is the solution code:\n\n```python\nimport requests\nimport json\nimport os\nfrom dotenv import load_dotenv\nfrom groq import Groq\n\nload_dotenv()\nclient = Groq(api_key=os.getenv(\"GROQ_API_KEY\"))\n\ndef convert_currency(amount, from_currency, to_currency):\n    url = f\"https://open.er-api.com/v6/latest/{from_currency.upper()}\"\n    data = requests.get(url).json()\n    ...\n```\n\nImplement the rest.",
+    "why": "Includes solution code in the question text — defeats the purpose of the exercise. Students can copy-paste. 'Implement the rest' is vague. No structured sections (setup, functionality, example, rules)."
+  },
+  {
+    "id": "QT_BAD_03",
+    "verdict": "BAD",
+    "title": "Real-Time Currency Exchange with pandas",
+    "text": "# Real-Time Currency Exchange Dashboard\n\nBuild a currency exchange dashboard using pandas DataFrames to display rates.\n\n## Setup\n- Install pandas: `pip install pandas`\n- Install matplotlib: `pip install matplotlib`\n\n## Steps\n1. Use pandas to create a DataFrame of exchange rates\n2. Plot the rates using matplotlib\n3. Use the LLM to analyze trends\n\n## Example\n```python\nimport pandas as pd\ndf = pd.DataFrame(rates)\ndf.plot(kind='bar')\n```",
+    "why": "References untaught libraries (pandas, matplotlib). The question scope drifts from tool calling to data visualization. Setup section asks to install packages not in the session. Example code uses pandas — students don't know this. Fundamentally misaligned with the session's learning objectives."
+  },
+  {
+    "id": "QT_BAD_04",
+    "verdict": "BAD",
+    "title": "Currency Converter with Gemini SDK",
+    "text": "# Currency Converter with Google Gemini\n\nBuild a currency converter using Google Gemini's tool calling.\n\n## Setup\n- Get a Gemini API key\n- Create a .env file\n\n## Steps\n1. Initialize the Gemini client\n2. Define the currency function\n3. Register it as a tool\n4. Handle the tool call\n5. Print the result",
+    "why": "Uses a different SDK (Gemini) but provides NO explanation of the syntax differences. Students learned Groq in the session — without a dedicated SDK explanation section showing genai.Client(), types.Tool(), and the different response parsing pattern, they cannot complete this. Compare with QT_GOOD_03 which does this correctly."
+  },
+  {
+    "id": "QT_BAD_05",
+    "verdict": "BAD",
+    "title": "Advanced Multi-Tool Currency & Weather Assistant",
+    "text": "# Multi-Tool Assistant\n\nBuild an assistant that handles BOTH currency conversion AND weather lookups using multiple tools. The assistant should:\n1. Detect whether the user is asking about weather or currency\n2. Call the appropriate tool\n3. If the user asks about both in one query, call both tools in sequence\n4. Aggregate results and present a unified response\n5. Handle errors gracefully with retry logic\n\n## Advanced Requirements\n- Implement a tool dispatcher that routes to the correct function\n- Add caching for repeated API calls\n- Log all tool calls to a file",
+    "why": "Scope creep — too many requirements for a single coding question. Multi-tool dispatching, caching, file logging are all beyond the session scope. The session teaches single-tool calling. This would take 2-3 hours to implement, defeating the '30-40% student code' target."
+  }
+]

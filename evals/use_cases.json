@@ -1,0 +1,222 @@
+[
+  {
+    "id": "UC_GOOD_01",
+    "verdict": "GOOD",
+    "session_type": "tool_calling",
+    "title": "Currency Converter",
+    "scenario": "Build a currency converter assistant that uses live exchange rates. The LLM decides when to call the convert_currency function based on user queries about money conversion.",
+    "target_concept": "tool_calling",
+    "api_dependency": "https://open.er-api.com (free, no auth)",
+    "why": "Maps directly to the session's one-function tool-calling pattern. Free API, simple JSON response, real-world utility. Same structure: define function, register as tool, handle tool_calls, send result back."
+  },
+  {
+    "id": "UC_GOOD_02",
+    "verdict": "GOOD",
+    "session_type": "tool_calling",
+    "title": "Air Quality Index Checker",
+    "scenario": "Build an air quality assistant. The LLM calls get_air_quality(city) to fetch AQI data from a public API and reports pollution levels in natural language.",
+    "target_concept": "tool_calling",
+    "api_dependency": "https://api.waqi.info (free tier, token-based)",
+    "why": "Same pattern as the weather example but different domain. Single function, single API call, JSON parsing. Students already know requests.get() and json handling from the session."
+  },
+  {
+    "id": "UC_GOOD_03",
+    "verdict": "GOOD",
+    "session_type": "tool_calling",
+    "title": "Unit Converter (km/miles, kg/lbs)",
+    "scenario": "Build a unit conversion assistant. The LLM decides when to call convert_units(value, from_unit, to_unit) which uses pure math — no external API needed.",
+    "target_concept": "tool_calling",
+    "api_dependency": "none",
+    "why": "Tests tool calling without API complexity. The function is pure Python math, so students focus entirely on the tool registration and call handling pattern. No network issues, no API keys needed beyond Groq."
+  },
+  {
+    "id": "UC_GOOD_04",
+    "verdict": "GOOD",
+    "session_type": "tool_calling",
+    "title": "Country Info Lookup",
+    "scenario": "Build a country information assistant. The LLM calls get_country_info(country_name) which fetches population, capital, languages, and region from the REST Countries API.",
+    "target_concept": "tool_calling",
+    "api_dependency": "https://restcountries.com/v3.1 (free, no auth)",
+    "why": "Free API, no authentication needed. Response parsing is slightly richer (nested JSON) which tests json handling skills taught in the session. Single function, same tool-calling flow."
+  },
+  {
+    "id": "UC_GOOD_05",
+    "verdict": "GOOD",
+    "session_type": "tool_calling",
+    "title": "Movie Rating Lookup",
+    "scenario": "Build a movie assistant that looks up ratings. The LLM calls get_movie_info(title) which fetches data from the OMDB API and returns rating, year, and plot summary.",
+    "target_concept": "tool_calling",
+    "api_dependency": "https://www.omdbapi.com (free tier with key)",
+    "why": "Teaches the same pattern with a different API. Students practice reading a different JSON response structure. The OMDB API is simple (single GET with query params) matching the session's requests.get() pattern."
+  },
+  {
+    "id": "UC_GOOD_06",
+    "verdict": "GOOD",
+    "session_type": "tool_calling",
+    "title": "IP Address Geolocation",
+    "scenario": "Build an IP lookup assistant. The LLM calls locate_ip(ip_address) which returns the city, country, ISP, and timezone for any IP address using a free geolocation API.",
+    "target_concept": "tool_calling",
+    "api_dependency": "http://ip-api.com/json (free, no auth)",
+    "why": "Very simple API — no auth needed, just append IP to URL. Clean JSON response. Tests the core tool-calling pattern without adding complexity. Different enough from weather to avoid repetition."
+  },
+  {
+    "id": "UC_GOOD_07",
+    "verdict": "GOOD",
+    "session_type": "tool_calling",
+    "title": "Dictionary / Word Definition Lookup",
+    "scenario": "Build a vocabulary assistant. The LLM calls get_definition(word) which fetches the definition, part of speech, and example usage from a free dictionary API.",
+    "target_concept": "tool_calling",
+    "api_dependency": "https://api.dictionaryapi.dev (free, no auth)",
+    "why": "No API key required at all (not even Groq-style). Tests slightly more complex JSON parsing (nested arrays of meanings). Core tool-calling pattern preserved. Educational and fun use case."
+  },
+  {
+    "id": "UC_GOOD_08",
+    "verdict": "GOOD",
+    "session_type": "tool_calling",
+    "title": "Random Joke Generator",
+    "scenario": "Build a joke assistant with two tools: get_joke(category) and get_programming_joke(). The LLM picks the right tool based on whether the user wants a general or programming joke.",
+    "target_concept": "tool_calling",
+    "api_dependency": "https://v2.jokeapi.dev (free, no auth)",
+    "why": "Introduces TWO tools — a natural next step from the single-tool session example. Tests tool_choice='auto' decision making. Both functions follow the same simple pattern. No complex APIs."
+  },
+  {
+    "id": "UC_GOOD_09",
+    "verdict": "GOOD",
+    "session_type": "tool_calling",
+    "title": "News Headlines Fetcher",
+    "scenario": "Build a news assistant. The LLM calls get_headlines(category) which fetches top news headlines from a news API. Categories include technology, sports, business, etc.",
+    "target_concept": "tool_calling",
+    "api_dependency": "https://newsapi.org (free tier with key)",
+    "why": "Real-world relevance — students can see live data. Requires API key (like the session example with OpenWeather), so it reinforces the dotenv pattern. Single function, standard tool-calling flow."
+  },
+  {
+    "id": "UC_GOOD_10",
+    "verdict": "GOOD",
+    "session_type": "tool_calling",
+    "title": "BMI Calculator",
+    "scenario": "Build a health assistant. The LLM calls calculate_bmi(weight_kg, height_m) which computes BMI and returns the value with a health category (underweight/normal/overweight/obese).",
+    "target_concept": "tool_calling",
+    "api_dependency": "none",
+    "why": "Pure logic, no external API. Multiple parameters in the tool definition tests students on defining richer parameter schemas. Core tool-calling pattern is identical to session."
+  },
+  {
+    "id": "UC_BAD_01",
+    "verdict": "BAD",
+    "session_type": "tool_calling",
+    "title": "OAuth Login Flow Manager",
+    "scenario": "Build an assistant that manages OAuth login flows, refreshing tokens when expired and authenticating users against multiple identity providers.",
+    "target_concept": "authentication",
+    "api_dependency": "OAuth2 providers (Google, GitHub)",
+    "why": "Requires OAuth2 token management, redirect handling, and session persistence — all completely out of scope. The session only teaches simple API key auth via .env files. Students have no foundation for token refresh logic."
+  },
+  {
+    "id": "UC_BAD_02",
+    "verdict": "BAD",
+    "session_type": "tool_calling",
+    "title": "Database CRUD Assistant",
+    "scenario": "Build an assistant that creates, reads, updates, and deletes records in a SQLite database. The LLM decides which database operation to perform.",
+    "target_concept": "database_operations",
+    "api_dependency": "SQLite (local)",
+    "why": "Introduces sqlite3/SQLAlchemy which are not taught. Database operations require schema design, SQL queries, and connection management — completely different skill set from API tool calling."
+  },
+  {
+    "id": "UC_BAD_03",
+    "verdict": "BAD",
+    "session_type": "tool_calling",
+    "title": "Real-Time Stock Trading Bot",
+    "scenario": "Build an assistant that monitors stock prices in real-time via WebSocket and executes buy/sell orders when the LLM determines favorable conditions.",
+    "target_concept": "real_time_trading",
+    "api_dependency": "WebSocket stock APIs + brokerage API",
+    "why": "WebSockets require async programming (not taught). Trading APIs require authenticated sessions. Real-time monitoring implies event loops. Far beyond the session's synchronous request-response pattern."
+  },
+  {
+    "id": "UC_BAD_04",
+    "verdict": "BAD",
+    "session_type": "tool_calling",
+    "title": "Multi-Agent Research Pipeline",
+    "scenario": "Build a system where one LLM agent searches the web, another summarizes findings, and a third generates a report. They coordinate through a shared state.",
+    "target_concept": "multi_agent",
+    "api_dependency": "Multiple LLM calls + web search API",
+    "why": "Multi-agent orchestration is explicitly listed as out-of-scope in the PRD. The session teaches single LLM with tool calling, not agent-to-agent coordination. This requires state management patterns not covered."
+  },
+  {
+    "id": "UC_BAD_05",
+    "verdict": "BAD",
+    "session_type": "tool_calling",
+    "title": "File Upload & Processing System",
+    "scenario": "Build an assistant that accepts file uploads (CSV, PDF), processes them, and answers questions about the content using tool calling.",
+    "target_concept": "file_processing",
+    "api_dependency": "Local filesystem + parsing libraries",
+    "why": "File I/O, CSV parsing (pandas/csv), and PDF extraction (PyPDF2) are all untaught. The session focuses on API-based tool calling, not local file processing. Would require 3+ libraries not in scope."
+  },
+  {
+    "id": "UC_BAD_06",
+    "verdict": "BAD",
+    "session_type": "tool_calling",
+    "title": "Async Weather Dashboard",
+    "scenario": "Build an assistant that fetches weather for 10 cities concurrently using asyncio and presents a dashboard view with all results.",
+    "target_concept": "async_programming",
+    "api_dependency": "OpenWeatherMap",
+    "why": "While the API is the same as the session, asyncio/concurrent execution is not taught. The async pattern fundamentally changes how tool calls are structured. Students would need to understand coroutines, event loops, and await — none covered."
+  },
+  {
+    "id": "UC_BAD_07",
+    "verdict": "BAD",
+    "session_type": "tool_calling",
+    "title": "Email Sender with Attachment Support",
+    "scenario": "Build an assistant that composes and sends emails with attachments using SMTP. The LLM calls send_email(to, subject, body, attachment_path).",
+    "target_concept": "email_automation",
+    "api_dependency": "SMTP server (Gmail)",
+    "why": "Requires smtplib, MIME handling, and Gmail app passwords — none taught. Email sending has security implications (credentials in code). SMTP authentication is fundamentally different from API key auth taught in session."
+  },
+  {
+    "id": "UC_BAD_08",
+    "verdict": "BAD",
+    "session_type": "tool_calling",
+    "title": "Data Visualization Assistant",
+    "scenario": "Build an assistant that generates charts. The LLM calls create_chart(data, chart_type) which uses matplotlib to create bar/line/pie charts and saves them as PNG.",
+    "target_concept": "data_visualization",
+    "api_dependency": "matplotlib (local)",
+    "why": "matplotlib is not taught in the session. Chart generation involves complex library-specific API (figure, axes, plt.show). The output is an image file, not text — completely different from the session's print-based output pattern."
+  },
+  {
+    "id": "UC_BAD_09",
+    "verdict": "BAD",
+    "session_type": "tool_calling",
+    "title": "Slack Bot Message Sender",
+    "scenario": "Build an assistant that posts messages to Slack channels. The LLM calls send_slack_message(channel, text) using the Slack Web API with bot tokens.",
+    "target_concept": "chat_integration",
+    "api_dependency": "Slack API (requires bot token, workspace setup)",
+    "why": "Slack API requires creating a Slack app, managing bot tokens, understanding workspace scopes — significant setup complexity. The authentication model (Bearer tokens with scopes) is different from simple API keys."
+  },
+  {
+    "id": "UC_BAD_10",
+    "verdict": "BAD",
+    "session_type": "tool_calling",
+    "title": "Image Recognition & Description",
+    "scenario": "Build an assistant where the LLM calls analyze_image(image_url) which sends the image to a vision model and returns a description.",
+    "target_concept": "computer_vision",
+    "api_dependency": "Vision API (Google Vision / OpenAI)",
+    "why": "Multimodal models and image processing are entirely out of scope. The session covers text-based tool calling only. Even if using an API, the request/response patterns for image analysis are fundamentally different (base64 encoding, binary data)."
+  },
+  {
+    "id": "UC_BAD_11",
+    "verdict": "BAD",
+    "session_type": "tool_calling",
+    "title": "Web Scraping Assistant",
+    "scenario": "Build an assistant that scrapes product prices from e-commerce sites. The LLM calls scrape_price(product_url) which uses BeautifulSoup to parse HTML.",
+    "target_concept": "web_scraping",
+    "api_dependency": "beautifulsoup4 + requests",
+    "why": "BeautifulSoup and HTML parsing are not taught. Web scraping involves understanding DOM structure, CSS selectors, and handling dynamic content — completely different skill set from calling a JSON API."
+  },
+  {
+    "id": "UC_BAD_12",
+    "verdict": "BAD",
+    "session_type": "tool_calling",
+    "title": "Scheduled Task Manager",
+    "scenario": "Build an assistant that schedules tasks using cron expressions. The LLM calls schedule_task(task, cron_expr) which uses the schedule library to run functions at specified times.",
+    "target_concept": "task_scheduling",
+    "api_dependency": "schedule library (local)",
+    "why": "The schedule library, cron expressions, and background task execution are all untaught. This requires understanding threading/background processes which is fundamentally different from the synchronous tool-calling pattern."
+  }
+]

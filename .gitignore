@@ -1,0 +1,30 @@
+# Environment
+.env
+.venv/
+venv/
+
+# ChromaDB data
+chroma_data/
+
+# Output artifacts
+output/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Streamlit
+.streamlit/
