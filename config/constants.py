@@ -1,5 +1,10 @@
 from enum import Enum
 
+# Test-case band: every question must ship between MIN and MAX test cases (inclusive).
+# Enforced as a REGEN gate in dual_verifier and as a max-side clamp in question_json_builder.
+MIN_TEST_CASES = 8
+MAX_TEST_CASES = 15
+
 
 class Toughness(str, Enum):
     EASY = "EASY"

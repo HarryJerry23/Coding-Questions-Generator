@@ -9,6 +9,7 @@ from pathlib import Path
 from config.settings import get_settings
 from scripts.question_json_builder import build_question_json, validate_question_json
 from scripts.json_conversion import convert_to_portal_bundle
+from scripts.url_validator import validate_and_clean
 from pipeline.state import PipelineState
 
 
@@ -58,9 +59,22 @@ def output_packager_node(state: PipelineState) -> dict:
     run_output_dir = Path(settings.output_dir) / run_id
     run_output_dir.mkdir(parents=True, exist_ok=True)
 
+    # Live-validate resource URLs in the question text; drop confirmed-dead links.
+    question_text_md = state.get("question_text_md", "")
+    dead_link_errors: list[str] = []
+    if settings.validate_urls and question_text_md:
+        question_text_md, checks = validate_and_clean(
+            question_text_md, timeout=settings.url_check_timeout
+        )
+        dead_link_errors = [
+            f"Dead link dropped: {c.url} ({c.reason})"
+            for c in checks
+            if not c.alive and not c.network_error
+        ]
+
     # Build question JSON
     question_json = build_question_json(
-        question_text_md=state.get("question_text_md", ""),
+        question_text_md=question_text_md,
         test_cases=state.get("test_cases", []),
         toughness=state.get("toughness", "EASY"),
     )
@@ -79,7 +93,7 @@ def output_packager_node(state: PipelineState) -> dict:
         question_json=question_json,
         boilerplate_code=state.get("boilerplate_code", ""),
         solution_code=state.get("solution_file", state.get("solution_code", "")),
-        question_text_md=state.get("question_text_md", ""),
+        question_text_md=question_text_md,
         output_dir=str(run_output_dir),
     )
 
@@ -95,7 +109,7 @@ def output_packager_node(state: PipelineState) -> dict:
     sheet_path.write_text(json.dumps(sheet_row, indent=2), encoding="utf-8")
 
     # Save individual files for easy review
-    (run_output_dir / "question_text.md").write_text(state.get("question_text_md", ""), encoding="utf-8")
+    (run_output_dir / "question_text.md").write_text(question_text_md, encoding="utf-8")
     (run_output_dir / "solution.py").write_text(
         state.get("solution_file", state.get("solution_code", "")), encoding="utf-8"
     )
@@ -109,7 +123,7 @@ def output_packager_node(state: PipelineState) -> dict:
     # Auto-memorize successful generation for future reference
     from db.memory import add_decision
 
-    question_text = state.get("question_text_md", "")
+    question_text = question_text_md
     if question_text:
         first_line = question_text.split("\n", 1)[0].replace("#", "").strip()
         add_decision(
@@ -134,8 +148,11 @@ def output_packager_node(state: PipelineState) -> dict:
             quarantine_check=True,
         )
 
-    return {
+    result = {
         "question_json": question_json,
         "bundle_zip_path": str(bundle_path),
         "sheet_row": sheet_row,
     }
+    if dead_link_errors:
+        result["errors"] = dead_link_errors
+    return result

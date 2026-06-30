@@ -4,6 +4,7 @@ import json
 
 from langchain_core.messages import HumanMessage
 
+from config.constants import MAX_TEST_CASES, MIN_TEST_CASES
 from config.llm import get_llm_strict, load_prompt, render_prompt
 from db.memory import add_decision
 from pipeline.state import PipelineState
@@ -42,6 +43,25 @@ def dual_verifier_node(state: PipelineState) -> dict:
             "llm_judge_result": "FAIL",
             "verification_verdict": "REGEN",
             "verification_feedback": "No test cases were generated.",
+        }
+
+    # --- Test-case band gate (8-15): drive the existing REGEN retry loop ---
+    n = len(test_cases)
+    if n < MIN_TEST_CASES or n > MAX_TEST_CASES:
+        fix = (
+            "Add more distinct checks"
+            if n < MIN_TEST_CASES
+            else "Merge or drop the least critical checks"
+        )
+        return {
+            "static_check_result": "FAIL",
+            "llm_judge_result": "FAIL",
+            "verification_verdict": "REGEN",
+            "verification_feedback": (
+                f"Generated {n} test cases, but exactly {MIN_TEST_CASES}-{MAX_TEST_CASES} are "
+                f"required. {fix} to land within {MIN_TEST_CASES}-{MAX_TEST_CASES}, and keep "
+                "weightages summing to 10.0."
+            ),
         }
 
     # --- Static check (fast pre-filter) ---

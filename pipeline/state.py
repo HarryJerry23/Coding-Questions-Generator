@@ -47,6 +47,9 @@ class PipelineState(TypedDict, total=False):
 
     # --- Stage 2: Use Case Generator ---
     use_case_candidates: list[UseCase]
+    use_case_critic_scores: dict
+    use_case_critic_rounds: int
+    use_case_critic_history: list[dict]
 
     # --- Dev Gate ---
     approved_use_case: Optional[UseCase]
@@ -60,6 +63,17 @@ class PipelineState(TypedDict, total=False):
     solution_code: str
     solution_generation_attempt: int
     human_solution_feedback: str  # rejection reason from human review
+
+    # Solution multi-agent loop + sandbox (last run, from the solution loop)
+    solution_critic_scores: dict
+    solution_critic_rounds: int
+    solution_critic_history: list[dict]
+    sandbox_ok: bool
+    sandbox_stdout: str
+    sandbox_stderr: str
+    sandbox_exit_code: Optional[int]
+    sandbox_error_type: str
+    sandbox_timed_out: bool
 
     # --- Stage 4: Scope Verifier ---
     scope_flags: list[ScopeFlag]
@@ -76,6 +90,9 @@ class PipelineState(TypedDict, total=False):
     # --- Stage 7: Test Case Generator ---
     test_cases: list[TestCase]
     test_generation_attempt: int
+    test_critic_scores: dict
+    test_critic_rounds: int
+    test_critic_history: list[dict]
 
     # --- Stage 8: Dual Verifier ---
     static_check_result: str  # PASS | FAIL

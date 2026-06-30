@@ -387,6 +387,12 @@ elif phase == "running_3_4":
             "scope_verdict": vals.get("scope_verdict", ""),
             "sdk_notes": vals.get("sdk_notes", []),
             "use_case_title": uc.get("title", ""),
+            "sandbox_ok": vals.get("sandbox_ok"),
+            "sandbox_error_type": vals.get("sandbox_error_type", ""),
+            "sandbox_stdout": vals.get("sandbox_stdout", ""),
+            "sandbox_stderr": vals.get("sandbox_stderr", ""),
+            "solution_critic_scores": vals.get("solution_critic_scores", {}),
+            "solution_critic_rounds": vals.get("solution_critic_rounds"),
         }
         st.session_state.phase = "solution_review"
         st.rerun()
@@ -406,6 +412,33 @@ elif phase == "solution_review":
     st.subheader("Review Generated Solution")
 
     st.code(sd.get("solution_code", "# No code generated"), language="python")
+
+    # Sandbox execution result (real run of the solution before finalizing)
+    sandbox_ok = sd.get("sandbox_ok")
+    if sandbox_ok is not None:
+        err_type = sd.get("sandbox_error_type", "")
+        rounds = sd.get("solution_critic_rounds")
+        round_note = f" · {rounds} critic round(s)" if rounds else ""
+        if sandbox_ok:
+            st.success(f"🧪 Sandbox: solution ran successfully{round_note}")
+        elif err_type in ("MISSING_API_KEY", "IMPORT_ERROR"):
+            st.warning(
+                f"🧪 Sandbox: not fully run ({err_type}) — host is missing an API key or "
+                f"library; the solution logic was not penalized{round_note}"
+            )
+        elif err_type == "SANDBOX_DISABLED":
+            st.info("🧪 Sandbox disabled (ENABLE_SANDBOX=false) — solution was not executed")
+        else:
+            st.error(f"🧪 Sandbox: solution failed to run ({err_type or 'error'}){round_note}")
+        with st.expander("Sandbox execution details"):
+            if sd.get("solution_critic_scores"):
+                st.markdown(f"**Critic scores:** {sd['solution_critic_scores']}")
+            if sd.get("sandbox_stdout", "").strip():
+                st.markdown("**stdout:**")
+                st.code(sd["sandbox_stdout"][:4000])
+            if sd.get("sandbox_stderr", "").strip():
+                st.markdown("**stderr:**")
+                st.code(sd["sandbox_stderr"][:4000])
 
     if sd.get("scope_flags"):
         with st.expander("Scope Verification Details"):

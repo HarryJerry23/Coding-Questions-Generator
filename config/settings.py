@@ -16,6 +16,24 @@ class Settings(BaseSettings):
     max_solution_retries: int = 3
     max_test_retries: int = 3
 
+    # Multi-agent critic loops (generator -> critic -> reviser, internal to nodes)
+    max_solution_critic_rounds: int = 3
+    max_use_case_critic_rounds: int = 2
+    max_test_critic_rounds: int = 3
+    critic_pass_threshold: int = 4  # minimum per-dimension score (1-5) to pass
+
+    # Test-case band (enforced in dual_verifier + clamped in question builder)
+    min_test_cases: int = 8
+    max_test_cases: int = 15
+
+    # Solution sandbox (real execution of generated code)
+    enable_sandbox: bool = True  # graceful no-op pass-through when False
+    sandbox_timeout: int = 60  # seconds per solution run
+
+    # URL validation (live HTTP check of question-text resource links)
+    validate_urls: bool = True
+    url_check_timeout: float = 5.0
+
     # Paths
     output_dir: str = "./output"
     data_dir: str = "./data/sessions"

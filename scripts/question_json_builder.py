@@ -2,6 +2,8 @@
 
 import uuid
 
+from config.constants import MAX_TEST_CASES
+
 
 def build_question_json(
     question_text_md: str,
@@ -21,6 +23,13 @@ def build_question_json(
     if not short_text:
         first_line = question_text_md.split("\n", 1)[0]
         short_text = first_line.replace("#", "").strip()
+
+    # Max-side safety net: never ship more than MAX_TEST_CASES. Keep the highest-weightage
+    # cases; the weightage normalization below re-sums the surviving subset to exactly 10.0.
+    if len(test_cases) > MAX_TEST_CASES:
+        test_cases = sorted(
+            test_cases, key=lambda tc: float(tc.get("weightage", 0.0)), reverse=True
+        )[:MAX_TEST_CASES]
 
     # Build test cases in portal format, normalize weightages to sum to 10.0
     raw_test_cases = []

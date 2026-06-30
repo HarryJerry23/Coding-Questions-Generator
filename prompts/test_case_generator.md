@@ -26,11 +26,11 @@ Generate test cases in the `static_code_check` format. Each test case checks for
 - Each test case should check ONE logical requirement
 - Include flexibility notes for acceptable variations (quote styles, param name aliases)
 - Cover: imports, function definitions, API calls, key logic patterns, output handling
-- Generate as many test cases as needed to cover ALL critical code patterns in the solution:
-  - For simple single-function solutions: 5-7 test cases
-  - For solutions with multiple functions, API calls, error handling: 10-15 test cases
-  - Every distinct import, function definition, API call pattern, and output step should have at least one test case
-- Do NOT cap the number arbitrarily — thoroughness matters more than brevity
+- Generate **between 8 and 15 test cases (inclusive)** — never fewer than 8, never more than 15:
+  - If the solution is simple, still produce at least 8 meaningful checks by splitting compound
+    requirements (e.g. check the import and its specific usage as two separate cases).
+  - If the solution is complex, prioritize the 15 most critical patterns; do not exceed 15.
+  - Every distinct import, function definition, API call pattern, and output step should have at least one test case.
 
 # Output Format
 Return ONLY a valid JSON object:

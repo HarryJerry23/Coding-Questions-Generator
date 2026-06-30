@@ -70,3 +70,24 @@ Copy `.env.example` to `.env` and fill in:
 - `OPENROUTER_API_KEY` — Required for all LLM calls
 - `LLM_MODEL` — Model to use (default: `google/gemma-2-9b-it` for dev)
 - `LLM_BASE_URL` — API base URL (default: OpenRouter)
+- `ENABLE_SANDBOX` / `SANDBOX_TIMEOUT` — Real-execution sandbox for the solution loop. When enabled,
+  generated solutions are run in an isolated subprocess (`sandbox/runner.py`). It is NOT a security
+  sandbox — it runs untrusted code as the same user with real network + whatever API keys are in the
+  environment. The host venv must contain the libraries the solutions import (e.g. `groq`,
+  `google-genai`), and the relevant live keys (`GROQ_API_KEY`, `GOOGLE_API_KEY`, …) must be set, or the
+  run reports a non-blocking `IMPORT_ERROR`/`MISSING_API_KEY` warning.
+- `VALIDATE_URLS` / `URL_CHECK_TIMEOUT` — Live HTTP validation of `### Resources` links in the question
+  text (`scripts/url_validator.py`); confirmed-dead links are dropped at output-packaging time.
+
+## Multi-agent loops
+
+Use-case, solution, and test-case generation are internal generate→critique→revise loops (see
+`pipeline/agents/`: `loop.py`, `context.py` with `TOUGHNESS_TABLE`, `parsing.py`). The solution loop
+runs the sandbox each round so the critic/reviser get real execution feedback. These loops live
+*inside* the existing nodes — the LangGraph topology, `MemorySaver` checkpointer, and the three
+`interrupt_before` gates are unchanged. Loop bounds/thresholds are in `config/settings.py`
+(`max_*_critic_rounds`, `critic_pass_threshold`); the 8–15 test-case band is enforced as a REGEN gate
+in `dual_verifier` plus a max-side clamp in `scripts/question_json_builder.py`.
+
+Note: `pyproject.toml`'s `build-backend` is currently set to an invalid value, so `pip install -e .`
+fails — install dependencies directly or fix the backend to `setuptools.build_meta`.
