@@ -5,7 +5,7 @@ import json
 from langchain_core.messages import HumanMessage
 
 from config.constants import MAX_TEST_CASES, MIN_TEST_CASES
-from config.llm import get_llm_strict, load_prompt, render_prompt
+from config.llm import get_llm_validation, load_prompt, render_prompt
 from db.memory import add_decision
 from pipeline.state import PipelineState
 
@@ -100,7 +100,7 @@ def dual_verifier_node(state: PipelineState) -> dict:
         test_cases=json.dumps(test_cases, indent=2),
     )
 
-    llm = get_llm_strict()
+    llm = get_llm_validation()  # cheap 'basic' model for the judge (cost guard)
     response = llm.invoke([HumanMessage(content=prompt)])
 
     response_text = response.content.strip()

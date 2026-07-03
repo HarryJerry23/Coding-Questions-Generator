@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Optional
 
 from config.settings import get_settings
@@ -97,6 +98,16 @@ def run_solution(
 
         child_env = {**os.environ, **(env or {})}
         child_env["PYTHONUNBUFFERED"] = "1"
+
+        # Best-effort: route the solution's LLM calls through OpenRouter for testing by preloading
+        # the shim (sandbox/shim/sitecustomize.py auto-imports when its dir is on PYTHONPATH).
+        if getattr(settings, "sandbox_route_openrouter", False) and settings.openrouter_api_key:
+            shim_dir = str(Path(__file__).parent / "shim")
+            existing = child_env.get("PYTHONPATH", "")
+            child_env["PYTHONPATH"] = shim_dir + (os.pathsep + existing if existing else "")
+            child_env["OPENROUTER_API_KEY"] = settings.openrouter_api_key
+            child_env["SANDBOX_OPENROUTER_BASE"] = settings.llm_base_url
+            child_env["SANDBOX_LLM_MODEL"] = getattr(settings, "sandbox_llm_model", "google/gemini-2.5-flash")
 
         try:
             proc = subprocess.run(

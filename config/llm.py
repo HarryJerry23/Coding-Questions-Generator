@@ -8,6 +8,7 @@ from config.settings import get_settings
 
 _llm_cache: ChatOpenAI | None = None
 _llm_strict_cache: ChatOpenAI | None = None
+_llm_validation_cache: ChatOpenAI | None = None
 
 
 def get_llm() -> ChatOpenAI:
@@ -38,11 +39,28 @@ def get_llm_strict() -> ChatOpenAI:
     return _llm_strict_cache
 
 
+def get_llm_validation() -> ChatOpenAI:
+    """Cheaper 'basic' model (temperature=0) for testing/validation stages — dual-verifier LLM judge
+    and student-simulator variant generation. Keeps cost down on high-volume validation calls while
+    generation stays on the primary llm_model."""
+    global _llm_validation_cache
+    if _llm_validation_cache is None:
+        settings = get_settings()
+        _llm_validation_cache = ChatOpenAI(
+            model=settings.validation_llm_model,
+            openai_api_key=settings.openrouter_api_key,
+            openai_api_base=settings.llm_base_url,
+            temperature=0.0,
+        )
+    return _llm_validation_cache
+
+
 def clear_llm_cache():
     """Clear cached LLM clients so next call rebuilds with current settings."""
-    global _llm_cache, _llm_strict_cache
+    global _llm_cache, _llm_strict_cache, _llm_validation_cache
     _llm_cache = None
     _llm_strict_cache = None
+    _llm_validation_cache = None
 
 
 def load_prompt(name: str) -> str:

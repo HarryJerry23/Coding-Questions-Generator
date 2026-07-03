@@ -101,6 +101,13 @@ class PipelineState(TypedDict, total=False):
     verification_feedback: str
     evaluation_scores: list[dict]  # per-test-case: {id, name, static_pass, weightage}
 
+    # --- Stage 8.5: Student Simulator (test-case self-validation) ---
+    student_variants: list[dict]  # [{variant_type, description, code}]
+    student_eval_results: list[dict]  # [{variant_type, expected, passed, total, mismatch, ran, ...}]
+    student_sim_verdict: str  # PASS | REGEN
+    weak_test: bool  # tests failed to discriminate correct/incorrect submissions
+    student_reference_run: dict  # sandbox run of the reference solution {status, error_type, detail}
+
     # --- Stage 9: Output Packager ---
     question_json: dict
     bundle_zip_path: str

@@ -24,34 +24,20 @@ def build_question_json(
         first_line = question_text_md.split("\n", 1)[0]
         short_text = first_line.replace("#", "").strip()
 
-    # Max-side safety net: never ship more than MAX_TEST_CASES. Keep the highest-weightage
-    # cases; the weightage normalization below re-sums the surviving subset to exactly 10.0.
+    # Max-side safety net: never ship more than MAX_TEST_CASES (all weightages are equal now).
     if len(test_cases) > MAX_TEST_CASES:
-        test_cases = sorted(
-            test_cases, key=lambda tc: float(tc.get("weightage", 0.0)), reverse=True
-        )[:MAX_TEST_CASES]
+        test_cases = test_cases[:MAX_TEST_CASES]
 
-    # Build test cases in portal format, normalize weightages to sum to 10.0
-    raw_test_cases = []
+    # Portal-canonical format (tool): each test case weightage is the integer 5;
+    # score = number_of_test_cases * 5 (see docs/portal_format.md).
+    portal_test_cases = []
     for tc in test_cases:
-        raw_test_cases.append({
+        portal_test_cases.append({
             "id": tc.get("id", str(uuid.uuid4())),
             "display_text": tc.get("name", tc.get("condition", "")),
-            "weightage": float(tc.get("weightage", 1.0)),
+            "weightage": 5,
             "test_case_enum": tc.get("test_case_enum", "UNKNOWN"),
         })
-
-    # Normalize weightages so they sum to exactly 10.0
-    total_weight = sum(tc["weightage"] for tc in raw_test_cases) or 1.0
-    portal_test_cases = []
-    for tc in raw_test_cases:
-        normalized = round(tc["weightage"] * 10.0 / total_weight, 2)
-        portal_test_cases.append({**tc, "weightage": normalized})
-
-    # Fix any rounding drift on the last test case
-    if portal_test_cases:
-        current_sum = sum(tc["weightage"] for tc in portal_test_cases)
-        portal_test_cases[-1]["weightage"] = round(portal_test_cases[-1]["weightage"] + (10.0 - current_sum), 2)
 
     return {
         "question_id": question_id,
@@ -88,13 +74,13 @@ def validate_question_json(data: dict) -> list[str]:
     if data.get("toughness") not in ("EASY", "MEDIUM", "HARD"):
         errors.append(f"Invalid toughness: {data.get('toughness')}")
 
-    # Validate test cases
+    # Validate test cases — portal-canonical: each weightage is integer 5.
     test_cases = data.get("test_cases", [])
     if not test_cases:
         errors.append("No test cases")
     else:
-        total_weight = sum(tc.get("weightage", 0) for tc in test_cases)
-        if abs(total_weight - 10.0) > 0.01:
-            errors.append(f"Test case weightages sum to {total_weight}, expected 10.0")
+        bad = [tc.get("test_case_enum", "?") for tc in test_cases if tc.get("weightage") != 5]
+        if bad:
+            errors.append(f"Test case weightages must all be 5; offenders: {bad}")
 
     return errors
