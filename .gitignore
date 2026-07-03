@@ -3,11 +3,14 @@
 .venv/
 venv/
 
-# ChromaDB data
+# Local vector/embedding store (pure-Python TF-IDF store persists here)
 chroma_data/
 
-# Output artifacts
+# Generated pipeline artifacts (per-run + per-project outputs)
 output/
+
+# Runtime session uploads (curated fixtures live in data/samples/)
+data/uploads/
 
 # Python
 __pycache__/
@@ -25,6 +28,3 @@ build/
 # OS
 .DS_Store
 Thumbs.db
-
-# Streamlit
-.streamlit/
