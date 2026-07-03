@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.75rem;
+    /* Light theme */
+    --background: 220 33% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --primary: 255 85% 62%;            /* violet */
+    --primary-foreground: 0 0% 100%;
+    --accent: 217 91% 60%;             /* blue */
+    --accent-foreground: 0 0% 100%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
+    --border: 220 13% 90%;
+    --input: 220 13% 88%;
+    --ring: 255 85% 62%;
+    --ok: 142 71% 45%;
+    --warn: 38 92% 50%;
+    --bad: 0 84% 60%;
+  }
+
+  .dark {
+    /* Dark, AI-native */
+    --background: 229 27% 8%;          /* deep charcoal */
+    --foreground: 210 20% 92%;
+    --card: 228 22% 12%;
+    --card-foreground: 210 20% 92%;
+    --primary: 258 90% 68%;            /* violet */
+    --primary-foreground: 229 27% 8%;
+    --accent: 217 91% 62%;             /* blue */
+    --accent-foreground: 229 27% 8%;
+    --muted: 228 18% 18%;
+    --muted-foreground: 220 12% 62%;
+    --border: 228 16% 22%;
+    --input: 228 16% 24%;
+    --ring: 258 90% 68%;
+    --ok: 142 69% 52%;
+    --warn: 38 92% 55%;
+    --bad: 0 84% 64%;
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    /* soft radial glows for the AI-native feel */
+    background-image:
+      radial-gradient(60rem 60rem at 12% -10%, hsl(var(--primary) / 0.10), transparent 60%),
+      radial-gradient(50rem 50rem at 100% 0%, hsl(var(--accent) / 0.10), transparent 55%);
+    background-attachment: fixed;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+@layer utilities {
+  .gradient-text {
+    background-image: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glass {
+    background-color: hsl(var(--card) / 0.7);
+    backdrop-filter: blur(12px);
+  }
+}
